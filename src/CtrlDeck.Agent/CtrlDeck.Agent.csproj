@@ -1,0 +1,48 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.22621.0</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <RootNamespace>CtrlDeck.Agent</RootNamespace>
+    <AssemblyName>CtrlDeck.Agent</AssemblyName>
+    <!-- LibraryImport source-generated P/Invokes and function-pointer callbacks need unsafe code -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- not Native AOT, not trimmed: built-in COM interop (Core Audio) needs the full runtime -->
+    <PublishAot>false</PublishAot>
+    <PublishTrimmed>false</PublishTrimmed>
+    <!-- CA1031: the agent must survive any failure of an OS API and report it, so broad catches at boundaries are intended -->
+    <!-- CA1303: messages are not localized -->
+    <!-- CA1848/CA1873: no Microsoft.Extensions.Logging here -->
+    <NoWarn>$(NoWarn);CA1031;CA1303</NoWarn>
+    <!-- memory: a small always-on background app; collect eagerly, no background GC thread,
+         no dynamic-PGO instrumentation (only pays off for long, heavy workloads) -->
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <TieredPGO>false</TieredPGO>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- 0-9: higher = compact the heap more often instead of growing it -->
+    <RuntimeHostConfigurationOption Include="System.GC.ConserveMemory" Value="5" />
+  </ItemGroup>
+
+  <PropertyGroup Condition="'$(PublishSingleFile)' == 'true'">
+    <SelfContained>true</SelfContained>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <!-- uncompressed: assemblies are mapped from the exe (shared, file-backed) instead of being
+         unpacked into private memory at every start; costs disk space only -->
+    <EnableCompressionInSingleFile>false</EnableCompressionInSingleFile>
+    <!-- precompiled code: less JIT work and memory at start-up -->
+    <PublishReadyToRun>true</PublishReadyToRun>
+    <DebugType>embedded</DebugType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="CtrlDeck.Agent.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CtrlDeck.Protocol\CtrlDeck.Protocol.csproj" />
+  </ItemGroup>
+</Project>

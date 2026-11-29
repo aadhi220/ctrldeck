@@ -1,0 +1,10 @@
+# Normalise text files; keep scripts that run on Linux/Android with LF endings
+# (bash rejects CRLF), and Windows scripts with CRLF.
+* text=auto
+*.sh text eol=lf
+scripts/start-ctrldeck-hub text eol=lf
+android/gradlew text eol=lf
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.jar binary
+*.png binary

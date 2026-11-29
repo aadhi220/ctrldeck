@@ -1,0 +1,2 @@
+{ "v": 1, "type": "action.invoke", "ts": 1795860000000, "payload": { "invocationId": "inv-1", "keyId": "build", "trigger": "tap",
+  "action": { "type": "multi", "steps": [ { "type": "hotkey", "keys": "Ctrl+S" }, { "type": "delay", "ms": 200 }, { "type": "hotkey", "keys": "Ctrl+Shift+B" } ] } } }

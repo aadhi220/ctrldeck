@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="waiting_text">#FF9AA0A6</color>
+    <color name="icon_background">#FF111418</color>
+    <color name="icon_key">#FF4C8DFF</color>
+    <color name="icon_key_alt">#FF8AB4FF</color>
+</resources>

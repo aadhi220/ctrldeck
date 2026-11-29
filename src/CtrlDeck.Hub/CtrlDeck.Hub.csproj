@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>CtrlDeck.Hub</RootNamespace>
+    <AssemblyName>CtrlDeck.Hub</AssemblyName>
+    <!-- the phone's Debian chroot has no guaranteed ICU; the hub needs no culture data -->
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\CtrlDeck.Protocol\CtrlDeck.Protocol.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="CtrlDeck.Hub.Tests" />
+  </ItemGroup>
+</Project>

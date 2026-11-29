@@ -1,0 +1,16 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CtrlDeck.Agent/CtrlDeck.Agent.csproj" />
+    <Project Path="src/CtrlDeck.Hub/CtrlDeck.Hub.csproj" />
+    <Project Path="src/CtrlDeck.Protocol/CtrlDeck.Protocol.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/CtrlDeck.Agent.Tests/CtrlDeck.Agent.Tests.csproj" />
+    <Project Path="tests/CtrlDeck.Hub.Tests/CtrlDeck.Hub.Tests.csproj" />
+    <Project Path="tests/CtrlDeck.Protocol.Tests/CtrlDeck.Protocol.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/CtrlDeck.FakeAgent/CtrlDeck.FakeAgent.csproj" />
+    <Project Path="tools/CtrlDeck.TsGen/CtrlDeck.TsGen.csproj" />
+  </Folder>
+</Solution>

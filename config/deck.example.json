@@ -1,0 +1,75 @@
+{
+  "$schema": "./deck.schema.json",
+  "version": 1,
+  "settings": {
+    "haptics": true,
+    "idleDimSeconds": 120,
+    "idleBrightness": 0.25,
+    "night": { "from": "23:00", "to": "07:00", "brightness": 0.05 },
+    "pixelShift": true,
+    "holdMs": 500,
+    "doubleTapMs": 300
+  },
+  "defaultPage": "home",
+  "profiles": [
+    { "process": "Code.exe", "page": "dev" }
+  ],
+  "pages": [
+    {
+      "id": "home",
+      "name": "Home",
+      "keys": [
+        { "id": "mic", "row": 0, "col": 0, "icon": "mic", "label": "Mic",
+          "toggle": { "on": { "type": "mic", "command": "mute" }, "off": { "type": "mic", "command": "unmute" }, "state": "mic.muted" } },
+        { "id": "prev", "row": 0, "col": 1, "icon": "previous", "action": { "type": "media", "command": "previous" } },
+        { "id": "playpause", "row": 0, "col": 2, "icon": "playPause", "active": "media.playing",
+          "action": { "type": "media", "command": "playPause" } },
+        { "id": "next", "row": 0, "col": 3, "icon": "next", "action": { "type": "media", "command": "next" } },
+        { "id": "output", "row": 0, "col": 4, "icon": "speaker", "label": "Output",
+          "action": { "type": "audioOutput", "device": "next" } },
+
+        { "id": "vscode", "row": 1, "col": 0, "icon": "code", "label": "VS Code", "action": { "type": "open", "target": "vscode:" } },
+        { "id": "browser", "row": 1, "col": 1, "icon": "globe", "label": "Browser", "action": { "type": "open", "target": "https://www.google.com" } },
+        { "id": "terminal", "row": 1, "col": 2, "icon": "terminal", "label": "Terminal", "action": { "type": "open", "target": "wt.exe" } },
+        { "id": "documents", "row": 1, "col": 3, "icon": "folder", "label": "Documents", "action": { "type": "open", "target": "%USERPROFILE%\\Documents" } },
+        { "id": "devfolder", "row": 1, "col": 4, "icon": "folderOpen", "label": "Dev", "action": { "type": "page", "page": "dev" } },
+
+        { "id": "screenshot", "row": 2, "col": 0, "icon": "screenshot", "label": "Snip", "action": { "type": "system", "command": "screenshot" } },
+        { "id": "desktop", "row": 2, "col": 1, "icon": "desktop", "label": "Desktop", "action": { "type": "system", "command": "showDesktop" } },
+        { "id": "stats", "row": 2, "col": 2, "colSpan": 2, "widget": "stats" },
+        { "id": "lock", "row": 2, "col": 4, "icon": "lock", "label": "Lock",
+          "action": { "type": "system", "command": "lock" },
+          "hold": { "type": "system", "command": "sleep" } }
+      ],
+      "strip": [
+        { "type": "nowPlaying", "id": "np" },
+        { "type": "slider", "id": "master", "target": "master", "label": "Volume" }
+      ]
+    },
+    {
+      "id": "dev",
+      "name": "Dev",
+      "parent": "home",
+      "keys": [
+        { "id": "back", "row": 0, "col": 0, "icon": "back", "label": "Back", "action": { "type": "back" } },
+        { "id": "run", "row": 0, "col": 1, "icon": "play", "label": "Run", "action": { "type": "hotkey", "keys": "F5" } },
+        { "id": "build", "row": 0, "col": 2, "icon": "build", "label": "Build", "action": { "type": "hotkey", "keys": "Ctrl+Shift+B" } },
+        { "id": "term", "row": 0, "col": 3, "icon": "terminal", "label": "Terminal", "action": { "type": "hotkey", "keys": "Ctrl+`" } },
+        { "id": "palette", "row": 0, "col": 4, "icon": "search", "label": "Commands", "action": { "type": "hotkey", "keys": "Ctrl+Shift+P" } },
+
+        { "id": "gitstatus", "row": 1, "col": 0, "icon": "git", "label": "git status", "action": { "type": "text", "text": "git status\n" } },
+        { "id": "gitpull", "row": 1, "col": 1, "icon": "download", "label": "git pull", "action": { "type": "text", "text": "git pull\n" } },
+        { "id": "save", "row": 1, "col": 2, "icon": "save", "label": "Save all", "action": { "type": "hotkey", "keys": "Ctrl+K S" } },
+        { "id": "mic2", "row": 1, "col": 3, "icon": "mic", "label": "Mic",
+          "toggle": { "on": { "type": "mic", "command": "mute" }, "off": { "type": "mic", "command": "unmute" }, "state": "mic.muted" } },
+        { "id": "playpause2", "row": 1, "col": 4, "icon": "playPause", "active": "media.playing", "action": { "type": "media", "command": "playPause" } },
+
+        { "id": "stats2", "row": 2, "col": 0, "colSpan": 3, "widget": "stats" },
+        { "id": "clock", "row": 2, "col": 3, "colSpan": 2, "widget": "clock" }
+      ],
+      "strip": [
+        { "type": "slider", "id": "master2", "target": "master", "label": "Volume" }
+      ]
+    }
+  ]
+}

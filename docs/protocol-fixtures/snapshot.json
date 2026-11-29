@@ -1,0 +1,10 @@
+{ "v": 1, "type": "snapshot", "ts": 1795860000000, "payload": {
+  "config": { "version": 1, "settings": { "haptics": true }, "defaultPage": "home", "profiles": [],
+    "pages": [ { "id": "home", "name": "Home", "keys": [ { "id": "mic", "row": 0, "col": 0, "icon": "mic",
+      "toggle": { "on": { "type": "mic", "command": "mute" }, "off": { "type": "mic", "command": "unmute" }, "state": "mic.muted" } } ] } ] },
+  "state": { "hub": { "version": "0.1.0", "uptimeSec": 10 }, "agent": { "online": false }, "mic": { "available": false, "muted": false },
+    "media": { "available": false, "playing": false, "canNext": false, "canPrevious": false },
+    "volume": { "master": { "level": 0, "muted": false }, "sessions": [] }, "audioDevices": { "outputs": [], "inputs": [] },
+    "foreground": { "process": "" }, "stats": { "cpuLoad": 0, "ramUsedGb": 0, "ramTotalGb": 0 }, "toggles": {} },
+  "view": { "pageId": "home", "folderStack": [], "reason": "default" }
+} }

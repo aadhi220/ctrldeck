@@ -1,0 +1,8 @@
+{ "v": 1, "type": "state.patch", "ts": 1795860000000, "payload": { "patch": {
+  "mic": { "available": true, "muted": false, "deviceName": "Microphone Array" },
+  "media": { "available": true, "playing": true, "app": "Spotify.exe", "title": "Song", "artist": "Artist", "canNext": true, "canPrevious": true },
+  "volume": { "master": { "level": 0.42, "muted": false }, "sessions": [ { "id": "s1", "app": "Spotify.exe", "name": "Spotify", "level": 0.8, "muted": false } ] },
+  "audioDevices": { "outputs": [ { "id": "{0.0.0.00000000}.{a}", "name": "Speakers", "isDefault": true }, { "id": "{0.0.0.00000000}.{b}", "name": "Headphones", "isDefault": false } ], "inputs": [] },
+  "foreground": { "process": "Code.exe", "title": "ctrldeck - Visual Studio Code" },
+  "stats": { "cpuLoad": 0.12, "ramUsedGb": 9.1, "ramTotalGb": 15.7, "gpu": { "name": "NVIDIA GeForce RTX 4060 Laptop GPU", "load": 0.03, "tempC": 48, "vramUsedGb": 0.6, "vramTotalGb": 8 } }
+} } }

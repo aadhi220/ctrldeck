@@ -1,0 +1,1 @@
+{ "v": 1, "type": "action.result", "ts": 1795860000000, "payload": { "invocationId": "inv-1", "ok": false, "message": "exit code 1" } }

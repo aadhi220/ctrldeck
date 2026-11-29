@@ -1,0 +1,1 @@
+{ "v": 1, "type": "hello", "ts": 1795860000000, "payload": { "role": "ui", "clientVersion": "0.1.0", "screen": { "width": 2340, "height": 1080 } } }

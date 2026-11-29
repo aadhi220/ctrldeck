@@ -1,0 +1,29 @@
+#!/bin/bash
+# Starts the CtrlDeck hub inside the Debian chroot if it is not already running.
+# Idempotent: safe to call from the watchdog (services.list) as often as it likes.
+# Install as /usr/local/sbin/start-ctrldeck-hub (chmod 755).
+
+BIN=/opt/ctrldeck-hub/CtrlDeck.Hub
+LOG=/var/log/ctrldeck-hub.log
+
+if pgrep -f "^$BIN" >/dev/null 2>&1; then
+    exit 0
+fi
+
+if [ ! -x "$BIN" ]; then
+    echo "$(date '+%F %T') start-ctrldeck-hub: $BIN missing or not executable" >>"$LOG"
+    exit 1
+fi
+
+mkdir -p /var/lib/ctrldeck
+
+export CTRLDECK_HUB_CONFIG=/etc/ctrldeck/hub.json
+# no ICU guaranteed in the chroot; the hub is built with InvariantGlobalization too
+export DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1
+# single-file bundle extracts native libs here (default /var/tmp may be missing or noexec)
+export DOTNET_BUNDLE_EXTRACT_BASE_DIR=/var/lib/ctrldeck/.net
+
+cd /opt/ctrldeck-hub || exit 1
+echo "$(date '+%F %T') start-ctrldeck-hub: starting" >>"$LOG"
+setsid nohup "$BIN" >>"$LOG" 2>&1 </dev/null &
+exit 0

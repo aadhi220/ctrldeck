@@ -1,0 +1,143 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ctrldeck.local/deck.schema.json",
+  "title": "CtrlDeck configuration",
+  "description": "Layout and behaviour of the CtrlDeck touch panel. See docs/PROTOCOL.md section 6.",
+  "type": "object",
+  "required": ["version", "defaultPage", "pages"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "version": { "const": 1 },
+    "settings": { "$ref": "#/$defs/settings" },
+    "defaultPage": { "type": "string", "description": "Page shown at start and when no profile matches." },
+    "profiles": {
+      "type": "array",
+      "description": "Switch page automatically when an app comes to the front.",
+      "items": {
+        "type": "object",
+        "required": ["process", "page"],
+        "additionalProperties": false,
+        "properties": {
+          "process": { "type": "string", "description": "Process name, e.g. Code.exe (case-insensitive)." },
+          "page": { "type": "string" }
+        }
+      }
+    },
+    "pages": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/page" } }
+  },
+  "$defs": {
+    "settings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "haptics": { "type": "boolean", "default": true, "description": "Vibrate on press." },
+        "idleDimSeconds": { "type": "integer", "minimum": 0, "default": 120, "description": "Dim after this many seconds without a touch (0 = never)." },
+        "idleBrightness": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.25 },
+        "night": {
+          "type": "object",
+          "required": ["from", "to", "brightness"],
+          "additionalProperties": false,
+          "properties": {
+            "from": { "type": "string", "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$" },
+            "to": { "type": "string", "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$" },
+            "brightness": { "type": "number", "minimum": 0, "maximum": 1 }
+          }
+        },
+        "pixelShift": { "type": "boolean", "default": true },
+        "holdMs": { "type": "integer", "minimum": 150, "maximum": 5000, "default": 500 },
+        "doubleTapMs": { "type": "integer", "minimum": 100, "maximum": 1000, "default": 300 }
+      }
+    },
+    "page": {
+      "type": "object",
+      "required": ["id", "name"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "parent": { "type": "string", "description": "Makes this page a folder inside the parent page." },
+        "keys": { "type": "array", "items": { "$ref": "#/$defs/key" } },
+        "strip": { "type": "array", "items": { "$ref": "#/$defs/control" }, "description": "Side strip (right side in landscape)." }
+      }
+    },
+    "key": {
+      "type": "object",
+      "required": ["id", "row", "col"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "row": { "type": "integer", "minimum": 0, "maximum": 2 },
+        "col": { "type": "integer", "minimum": 0, "maximum": 4 },
+        "colSpan": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "rowSpan": { "type": "integer", "minimum": 1, "maximum": 3 },
+        "label": { "type": "string", "description": "Text; may contain {state.path} templates, e.g. {stats.cpuLoad:pct}." },
+        "icon": { "type": "string", "description": "Built-in icon name (see PROTOCOL.md), an emoji, or a data:/https: image URL." },
+        "color": { "type": "string", "description": "CSS colour for the key background." },
+        "action": { "$ref": "#/$defs/action", "description": "On tap." },
+        "hold": { "$ref": "#/$defs/action", "description": "On hold." },
+        "doubleTap": { "$ref": "#/$defs/action" },
+        "toggle": {
+          "type": "object",
+          "required": ["on", "off"],
+          "additionalProperties": false,
+          "properties": {
+            "on": { "$ref": "#/$defs/action" },
+            "off": { "$ref": "#/$defs/action" },
+            "state": { "type": "string", "description": "Boolean state path that reflects the toggle, e.g. mic.muted." }
+          }
+        },
+        "active": { "type": "string", "description": "Boolean state path that highlights the key, e.g. media.playing." },
+        "widget": { "enum": ["nowPlaying", "stats", "clock"] }
+      }
+    },
+    "control": {
+      "oneOf": [
+        {
+          "type": "object", "required": ["type", "id", "target"], "additionalProperties": false,
+          "properties": { "type": { "const": "slider" }, "id": { "type": "string" },
+            "target": { "type": "string", "pattern": "^(master|app:.+)$", "description": "master or app:<process.exe>" },
+            "label": { "type": "string" } }
+        },
+        { "type": "object", "required": ["type", "id"], "additionalProperties": false,
+          "properties": { "type": { "const": "nowPlaying" }, "id": { "type": "string" } } },
+        { "type": "object", "required": ["type", "id"], "additionalProperties": false,
+          "properties": { "type": { "const": "stats" }, "id": { "type": "string" } } }
+      ]
+    },
+    "action": {
+      "oneOf": [
+        { "type": "object", "required": ["type", "keys"], "additionalProperties": false,
+          "properties": { "type": { "const": "hotkey" },
+            "keys": { "type": "string", "description": "Chord like Ctrl+Shift+M; space-separated chords run in sequence (Ctrl+K S)." } } },
+        { "type": "object", "required": ["type", "target"], "additionalProperties": false,
+          "properties": { "type": { "const": "open" }, "target": { "type": "string", "description": "App, URL, folder, file or shell: URI." }, "args": { "type": "string" } } },
+        { "type": "object", "required": ["type", "text"], "additionalProperties": false,
+          "properties": { "type": { "const": "text" }, "text": { "type": "string" } } },
+        { "type": "object", "required": ["type", "command"], "additionalProperties": false,
+          "properties": { "type": { "const": "run" }, "command": { "type": "string" }, "args": { "type": "string" }, "cwd": { "type": "string" },
+            "shell": { "enum": ["none", "cmd", "powershell"] }, "hidden": { "type": "boolean" } } },
+        { "type": "object", "required": ["type", "steps"], "additionalProperties": false,
+          "properties": { "type": { "const": "multi" }, "steps": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/action" } } } },
+        { "type": "object", "required": ["type", "ms"], "additionalProperties": false,
+          "properties": { "type": { "const": "delay" }, "ms": { "type": "integer", "minimum": 0, "maximum": 60000 } } },
+        { "type": "object", "required": ["type", "command"], "additionalProperties": false,
+          "properties": { "type": { "const": "media" }, "command": { "enum": ["playPause", "next", "previous", "stop"] } } },
+        { "type": "object", "required": ["type", "command"], "additionalProperties": false,
+          "properties": { "type": { "const": "mic" }, "command": { "enum": ["toggleMute", "mute", "unmute"] } } },
+        { "type": "object", "required": ["type", "target", "command"], "additionalProperties": false,
+          "properties": { "type": { "const": "volume" }, "target": { "type": "string", "pattern": "^(master|app:.+)$" },
+            "command": { "enum": ["set", "up", "down", "toggleMute"] }, "value": { "type": "number", "minimum": 0, "maximum": 1 },
+            "step": { "type": "number", "minimum": 0, "maximum": 1 } } },
+        { "type": "object", "required": ["type", "device"], "additionalProperties": false,
+          "properties": { "type": { "const": "audioOutput" }, "device": { "type": "string", "description": "Name substring, or next to cycle." } } },
+        { "type": "object", "required": ["type", "command"], "additionalProperties": false,
+          "properties": { "type": { "const": "system" }, "command": { "enum": ["lock", "sleep", "screenshot", "showDesktop"] } } },
+        { "type": "object", "required": ["type", "page"], "additionalProperties": false,
+          "properties": { "type": { "const": "page" }, "page": { "type": "string" } } },
+        { "type": "object", "required": ["type"], "additionalProperties": false,
+          "properties": { "type": { "const": "back" } } }
+      ]
+    }
+  }
+}

@@ -1,0 +1,19 @@
+bin/
+obj/
+*.user
+.vs/
+node_modules/
+ui/dist/
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.apk
+publish/
+artifacts/
+# secrets: the shared hub/agent token never goes into git
+**/agent.json
+**/hub.json
+
+# your own deck layout (start from config/deck.example.json)
+config/deck.json

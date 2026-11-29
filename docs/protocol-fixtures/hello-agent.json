@@ -1,0 +1,1 @@
+{ "v": 1, "type": "hello", "ts": 1795860000000, "payload": { "role": "agent", "token": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef", "agentVersion": "0.1.0", "machine": "DESKTOP", "capabilities": ["audio", "media", "input", "foreground", "stats"] } }
