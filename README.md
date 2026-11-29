@@ -70,3 +70,7 @@ cd ../android; ./gradlew assembleRelease testDebugUnitTest
    (add `-InstallDir <folder>` for a portable install). It registers a non-elevated logon task.
 4. **Layout:** the installer creates `config/deck.json` from `config/deck.example.json`. Edit it
    (VS Code validates it against `config/deck.schema.json`); the deck reloads within a second.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
