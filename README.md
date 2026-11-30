@@ -21,7 +21,7 @@ PC load), not just fire-and-forget shortcuts.
 ```
  Phone (Android, rooted)                         PC (Windows 10/11)
  ┌──────────────────────────────────┐            ┌─────────────────────────────┐
- │ CtrlDeck app (Kotlin, home app)  │            │ CtrlDeck Agent (.NET 10)    │
+ │ CtrlDeck app (Kotlin, pinned)    │            │ CtrlDeck Agent (.NET 10)    │
  │  └ WebView: deck UI (Svelte)     │            │  tray app, starts at logon  │
  │ Debian chroot:                   │  Tailscale │  audio, media, input,       │
  │  CtrlDeck Hub (.NET 10)          │◄───────────┤  foreground app, stats      │
@@ -34,7 +34,7 @@ PC load), not just fire-and-forget shortcuts.
 - **Agent** (`src/CtrlDeck.Agent`): Windows tray app; Core Audio, media sessions, SendInput,
   foreground window, stats. Connects out to the hub and reconnects forever.
 - **Deck UI** (`ui/`): Svelte 5 + TypeScript.
-- **Android app** (`android/`): thin Kotlin wrapper — full-screen WebView, home app, native
+- **Android app** (`android/`): thin Kotlin wrapper — full-screen WebView, screen pinning, native
   bridge for vibration, brightness and keep-screen-on.
 - **Protocol** (`src/CtrlDeck.Protocol`, `docs/PROTOCOL.md`): versioned JSON over WebSocket;
   TypeScript types are generated from the C# records (`tools/CtrlDeck.TsGen`).
@@ -64,8 +64,11 @@ cd ../android; ./gradlew assembleRelease testDebugUnitTest
    `scripts/phone-deploy-hub.sh` as root. The starter is idempotent; run it from your init or
    watchdog.
 2. **App:** copy the APK to the phone as `~/ctrldeck.apk` and run `scripts/phone-install-app.sh`
-   as root (installs it and makes it the home app). Hold the top-left corner for 3 s to get
-   the native settings dialog and a way back to the normal launcher.
+   as root (installs it, turns on Android screen pinning and opens it). The phone keeps its
+   own launcher. To open and pin the deck at boot without a confirmation prompt, have a root
+   boot script run `am start -n app.ctrldeck.panel/.MainActivity --ez system_pin true` and then
+   `am task lock <task id>`. Hold the top-left corner for 3 s for the native settings dialog
+   (hub URL, pinning, "Leave deck").
 3. **Agent:** `scripts/install-agent.ps1 -HubUrl ws://<phone>:7700/ws/agent -Token <token from hub.json>`
    (add `-InstallDir <folder>` for a portable install). It registers a non-elevated logon task.
 4. **Layout:** the installer creates `config/deck.json` from `config/deck.example.json`. Edit it

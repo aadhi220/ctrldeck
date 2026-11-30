@@ -2,6 +2,7 @@ package app.ctrldeck.panel
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.app.ActivityManager
 import android.app.AlertDialog
 import android.content.ActivityNotFoundException
 import android.content.BroadcastReceiver
@@ -38,6 +39,7 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Button
+import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.LinearLayout
@@ -61,6 +63,9 @@ class MainActivity : Activity(), CtrlDeckBridge.Host {
     private lateinit var waitingUrlText: TextView
     private var webView: WebView? = null
     private var settingsDialog: AlertDialog? = null
+
+    /** True until this launch has offered to pin (see onWindowFocusChanged). */
+    private var pinOnFocus = true
 
     private var hubUrl = DeckLogic.DEFAULT_URL
 
@@ -120,6 +125,7 @@ class MainActivity : Activity(), CtrlDeckBridge.Host {
         prefs = getSharedPreferences(PREFS, MODE_PRIVATE)
         hubUrl = prefs.getString(PREF_URL, null)?.let(DeckLogic::normalizeUrl) ?: DeckLogic.DEFAULT_URL
         takeUrlExtra(intent)
+        pinOnFocus = !intent.getBooleanExtra(EXTRA_SYSTEM_PIN, false)
 
         if (BuildConfig.DEBUG) WebView.setWebContentsDebuggingEnabled(true)
 
@@ -159,6 +165,9 @@ class MainActivity : Activity(), CtrlDeckBridge.Host {
         super.onNewIntent(intent)
         setIntent(intent)
         if (takeUrlExtra(intent)) loadDeck()
+        // opened again (launcher icon, or the boot script): offer to pin once more,
+        // unless the caller pins the task itself
+        pinOnFocus = !intent.getBooleanExtra(EXTRA_SYSTEM_PIN, false)
     }
 
     override fun onResume() {
@@ -195,7 +204,17 @@ class MainActivity : Activity(), CtrlDeckBridge.Host {
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        if (hasFocus) applyImmersive()
+        if (hasFocus) {
+            applyImmersive()
+            // pin once per launch, when the window has focus (startLockTask needs a focused,
+            // resumed activity). Android asks the user to confirm an app's own pin request, so
+            // an unattended launcher (the phone's boot script) pins the task itself instead
+            // and passes system_pin=true. Unpinning by hand is not undone on the next focus.
+            if (pinOnFocus && settingsDialog == null) {
+                pinOnFocus = false
+                ui.post { pinIfWanted() }
+            }
+        }
     }
 
     @Deprecated("Back is handled by OnBackInvokedCallback on API 33+; below that it is ignored here.")
@@ -419,22 +438,43 @@ class MainActivity : Activity(), CtrlDeckBridge.Host {
         battery = batteryPercent,
     )
 
+    /** Bridge name kept from the home-app days: now it means "leave the deck". */
     override fun openLauncherChooser() {
-        ui.post { openHomeSettings() }
+        ui.post { leaveDeck() }
     }
 
-    private fun openHomeSettings() {
+    // ---- Screen pinning ----
+
+    private val pinned: Boolean
+        get() = (getSystemService(ACTIVITY_SERVICE) as ActivityManager).lockTaskModeState !=
+            ActivityManager.LOCK_TASK_MODE_NONE
+
+    /** Pins the deck (screen pinning) so stray touches and notifications can't leave it. */
+    private fun pinIfWanted() {
+        if (!prefs.getBoolean(PREF_PIN, true) || pinned || !hasWindowFocus()) return
         try {
-            startActivity(Intent(Settings.ACTION_HOME_SETTINGS))
-            return
-        } catch (e: ActivityNotFoundException) {
-            Log.w(TAG, "no home settings screen, using chooser", e)
+            startLockTask()
+            Log.i(TAG, "deck pinned")
+        } catch (e: IllegalStateException) {
+            Log.w(TAG, "screen pinning refused", e)
+        } catch (e: SecurityException) {
+            Log.w(TAG, "screen pinning not allowed", e)
         }
-        val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+    }
+
+    /** Unpins and shows the phone's own home screen. Reopening CtrlDeck pins it again. */
+    private fun leaveDeck() {
+        if (pinned) {
+            try {
+                stopLockTask()
+            } catch (e: IllegalStateException) {
+                Log.w(TAG, "could not unpin", e)
+            }
+        }
         try {
-            startActivity(Intent.createChooser(home, getString(R.string.choose_home_app)))
+            startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         } catch (e: ActivityNotFoundException) {
-            Log.e(TAG, "no home chooser", e)
+            Log.e(TAG, "no home app", e)
         }
     }
 
@@ -476,9 +516,16 @@ class MainActivity : Activity(), CtrlDeckBridge.Host {
                 loadDeck()
             }
         }
-        button(R.string.use_other_home) {
+        content.addView(
+            CheckBox(this).apply {
+                setText(R.string.pin_deck)
+                isChecked = prefs.getBoolean(PREF_PIN, true)
+                setOnCheckedChangeListener { _, on -> prefs.edit().putBoolean(PREF_PIN, on).apply() }
+            },
+        )
+        button(R.string.leave_deck) {
             dialog.dismiss()
-            openHomeSettings()
+            leaveDeck()
         }
         button(R.string.exit_to_settings) {
             dialog.dismiss()
@@ -583,7 +630,10 @@ class MainActivity : Activity(), CtrlDeckBridge.Host {
         private const val TAG = "CtrlDeck"
         private const val PREFS = "ctrldeck"
         private const val PREF_URL = "hub_url"
+        private const val PREF_PIN = "pin_deck"
         private const val EXTRA_URL = "url"
+        /** Set by a root launcher that pins the task itself (`am task lock`), so no prompt is shown. */
+        private const val EXTRA_SYSTEM_PIN = "system_pin"
         private const val CORNER_DP = 48
         private const val CORNER_HOLD_MS = 3000L
         private const val RETRY_MS = 2000L

@@ -213,7 +213,7 @@ interface CtrlDeckNative {
                                         // Fallback: a black overlay with matching opacity
   keepScreenOn(on: boolean): void;      // UI calls true at start; wrapper only honours it while charging
   getInfo(): string;                    // JSON: { appVersion, android, model, charging: boolean, battery: number }
-  openLauncherChooser(): void;          // lets the user leave the deck (pick the normal home app)
+  openLauncherChooser(): void;          // leaves the deck: unpins it and shows the normal home screen
 }
 ```
 
@@ -229,7 +229,8 @@ Details (as implemented in `android/`):
   black out the LCD). `vibrate` is clamped to 1–100 ms.
 - Keep-screen-on starts **on** (while charging) even before the UI calls `keepScreenOn`, so the
   deck stays visible while the hub is still starting.
-- `openLauncherChooser()` opens Settings → Default home app (fallback: home-app chooser).
+- `openLauncherChooser()` unpins the deck (screen pinning) and opens the normal home screen.
+  The name dates from when the deck was the home app.
 - The wrapper only navigates within the hub's origin; the bridge is never exposed to other sites.
 
 ## 9. Security

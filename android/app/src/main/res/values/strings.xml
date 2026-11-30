@@ -5,9 +5,9 @@
     <string name="settings_title">CtrlDeck settings</string>
     <string name="hub_url">Hub URL</string>
     <string name="reload">Save and reload</string>
-    <string name="use_other_home">Use another home app</string>
+    <string name="leave_deck">Leave deck (unpin)</string>
+    <string name="pin_deck">Pin the deck when it opens</string>
     <string name="exit_to_settings">Exit to Android settings</string>
     <string name="close">Close</string>
-    <string name="choose_home_app">Choose home app</string>
     <string name="invalid_url">Invalid URL, kept the previous one</string>
 </resources>

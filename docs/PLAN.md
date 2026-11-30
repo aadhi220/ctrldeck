@@ -44,7 +44,7 @@ phone that sits on the desk, in **landscape**. Built once, to be stable and exte
 | Hub | C# / .NET 10 LTS, ASP.NET Core (Kestrel WebSockets), self-contained linux-arm64 |
 | Agent | C# / .NET 10 LTS, `net10.0-windows`, WinForms tray, CsWinRT; self-contained single file |
 | UI | Svelte 5 + TypeScript + Vite |
-| Android wrapper | Kotlin, minimal: WebView + launcher (HOME) intent + vibration + keep-screen-on |
+| Android wrapper | Kotlin, minimal: WebView + screen pinning + vibration + keep-screen-on |
 | Tests | xUnit (protocol, hub, agent logic), Vitest (UI), contract tests across hub↔agent |
 
 Not using Native AOT: it blocks runtime plugin loading, which later integrations need.
@@ -54,7 +54,7 @@ Not using Native AOT: it blocks runtime plugin loading, which later integrations
 | # | Feature | How (PC side) |
 |---|---|---|
 | 1 | Connection that heals itself + online/offline light | Agent reconnect loop with backoff, heartbeats both ways, hub keeps last state |
-| 2 | Dedicated-device behaviour: full screen, starts at boot, screen on while charging, dims when idle and at night, haptic tap | Android wrapper (launcher app, FLAG_KEEP_SCREEN_ON, Vibrator), schedule in config |
+| 2 | Dedicated-device behaviour: full screen, starts at boot, screen on while charging, dims when idle and at night, haptic tap | Android wrapper (screen pinning, FLAG_KEEP_SCREEN_ON, Vibrator), schedule in config |
 | 3 | Mic mute with live state | Core Audio `IAudioEndpointVolume` on default capture device + change callback |
 | 4 | Media controls + now playing (title, artist, art) | WinRT `GlobalSystemMediaTransportControlsSessionManager` |
 | 5 | Master + per-app volume sliders, output device switch | Core Audio sessions (`IAudioSessionManager2`), `IPolicyConfig` for default device |
@@ -94,8 +94,9 @@ Envelope: `{ "v": 1, "type": "...", "id": "...", "payload": { ... } }`.
 
 - Hub runs in the Debian chroot, started and kept alive by the existing watchdog
   (`/usr/local/sbin/start-ctrldeck-hub` in `services.list`). Logs to `/var/log/ctrldeck-hub.log`.
-- Deck app installed with `pm install`, set as the **home app** so it starts at boot and the
-  Home button returns to the deck (an exit gesture opens the normal launcher).
+- Deck app installed with `pm install`. It is an ordinary app, not the home screen, so the phone
+  stays usable. A root boot script opens it and pins it (`am task lock`, no confirmation prompt);
+  opened by hand it asks Android to pin itself. "Leave deck" unpins and shows the normal launcher.
 - Screen stays on only while charging; dims at night; LCD so burn-in risk is low (UI still
   shifts a few pixels periodically).
 

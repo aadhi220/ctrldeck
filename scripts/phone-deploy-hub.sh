@@ -5,7 +5,10 @@ set -e
 H=$(getent passwd "${SUDO_USER:-root}" | cut -d: -f6)
 S=$H/hubdeploy
 D=/opt/ctrldeck-hub
-LIST=/proc/1/root/data/adb/debian/services.list
+# the boot watchdog's list of starters: /data/server on phones whose /data/adb is
+# file-encrypted for SSH sessions, else /data/adb/debian
+LIST=/proc/1/root/data/server/services.list
+[ -f "$LIST" ] || LIST=/proc/1/root/data/adb/debian/services.list
 
 pkill -f "^$D/CtrlDeck.Hub" 2>/dev/null && sleep 2 || true
 install -d -m 755 $D

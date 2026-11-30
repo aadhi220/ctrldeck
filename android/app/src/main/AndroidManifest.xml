@@ -28,14 +28,11 @@
             android:excludeFromRecents="false"
             android:windowSoftInputMode="adjustResize"
             tools:ignore="DiscouragedApi,LockedOrientationActivity,NonResizeableActivity">
+            <!-- an ordinary app, not the home screen: the phone keeps its own launcher and the
+                 deck pins itself (screen pinning) when it opens -->
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.HOME" />
-                <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
     </application>
